@@ -287,5 +287,21 @@ async def cmd_osint_mod(interaction: discord.Interaction,
     await interaction.followup.send(embed=e)
 
 
-if __name__ == "__main__":
+
+import os
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import threading
+
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+def run_health():
+    port = int(os.environ.get("PORT", 10000))
+    if __name__ == "__main__":
     client.run(TOKEN)
+    HTTPServer(("0.0.0.0", port), Health).serve_forever()
+
+threading.Thread(target=run_health, daemon=True).start()
