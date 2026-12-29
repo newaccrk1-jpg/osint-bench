@@ -1,7 +1,6 @@
 # osint_bot.py — Discord slash-command OSINT bot
 # pip install discord.py httpx dnspython
 # env: DISCORD_TOKEN
-# run: DISCORD_TOKEN=xxx python osint_bot.py
 
 import os
 import re
@@ -34,8 +33,6 @@ def classify(t: str) -> str:
     if USER_RE.match(t):   return "username"
     return "unknown"
 
-
-# ---------------- collectors ----------------
 
 async def col_dns(t: str, c: httpx.AsyncClient) -> Any:
     domain = t.split("@")[-1] if "@" in t else t
@@ -196,8 +193,6 @@ async def run_collector(name, fn, target, client) -> dict:
         return {"module": name, "status": "error", "error": f"{type(e).__name__}: {e}"}
 
 
-# ---------------- discord wiring ----------------
-
 class Bot(discord.Client):
     def __init__(self):
         super().__init__(intents=discord.Intents.default())
@@ -287,21 +282,22 @@ async def cmd_osint_mod(interaction: discord.Interaction,
     await interaction.followup.send(embed=e)
 
 
-
-import os
+import os as _os
 from http.server import HTTPServer, BaseHTTPRequestHandler
-import threading
+import threading as _threading
 
-class Health(BaseHTTPRequestHandler):
+class _Health(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"ok")
 
-def run_health():
-    port = int(os.environ.get("PORT", 10000))
-    if __name__ == "__main__":
-    client.run(TOKEN)
-    HTTPServer(("0.0.0.0", port), Health).serve_forever()
+def _run_health():
+    port = int(_os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), _Health).serve_forever()
 
-threading.Thread(target=run_health, daemon=True).start()
+_threading.Thread(target=_run_health, daemon=True).start()
+
+
+if __name__ == "__main__":
+    client.run(TOKEN)
